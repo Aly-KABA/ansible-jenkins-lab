@@ -1,0 +1,6 @@
+---
+- name: Recharger nginx
+  ansible.builtin.command: nginx -s reload
+  register: nginx_reload
+  failed_when: false
+  changed_when: nginx_reload.rc == 0

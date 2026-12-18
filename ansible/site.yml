@@ -1,0 +1,8 @@
+---
+- name: Configurer les serveurs web du lab
+  hosts: webservers
+  become: true
+  roles:
+    - common
+    - nginx
+    - ssh_hardening

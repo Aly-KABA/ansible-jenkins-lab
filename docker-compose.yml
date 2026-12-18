@@ -1,0 +1,36 @@
+services:
+  jenkins:
+    build: ./jenkins
+    container_name: jenkins
+    user: root # lab uniquement : évite les problèmes de droits sur la clé SSH
+    ports:
+      - "8081:8080"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - ./keys:/keys:ro
+    networks:
+      - lab
+
+  target1:
+    build: ./targets
+    container_name: target1
+    hostname: target1
+    volumes:
+      - ./keys:/keys:ro
+    networks:
+      - lab
+
+  target2:
+    build: ./targets
+    container_name: target2
+    hostname: target2
+    volumes:
+      - ./keys:/keys:ro
+    networks:
+      - lab
+
+networks:
+  lab:
+
+volumes:
+  jenkins_home:

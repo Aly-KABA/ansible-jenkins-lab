@@ -1,0 +1,5 @@
+---
+# Rechargement (SIGHUP) du processus sshd principal : la session Ansible en cours n'est pas coupée.
+- name: Recharger sshd
+  ansible.builtin.command: pkill -HUP -o -x sshd
+  changed_when: true
