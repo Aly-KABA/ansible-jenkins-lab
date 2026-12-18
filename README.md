@@ -59,7 +59,7 @@ Récupérer le mot de passe initial de Jenkins :
 docker compose exec jenkins cat /var/jenkins_home/secrets/initialAdminPassword
 ```
 
-Puis ouvrir http://localhost:8080, installer les plugins suggérés, et créer un job :
+Puis ouvrir http://localhost:8081, installer les plugins suggérés, et créer un job :
 
 1. **Nouvel item** → nom `ansible-lab` → type **Pipeline** ;
 2. **Pipeline script from SCM** → Git → URL du dépôt → branche `main` ;

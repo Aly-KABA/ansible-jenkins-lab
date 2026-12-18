@@ -12,5 +12,5 @@ fi
 
 docker compose up -d --build
 echo
-echo "Jenkins : http://localhost:8080"
+echo "Jenkins : http://localhost:8081"
 echo "Mot de passe initial : docker compose exec jenkins cat /var/jenkins_home/secrets/initialAdminPassword"
