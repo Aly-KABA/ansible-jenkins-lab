@@ -4,8 +4,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 
 # Serveur de test : SSH + Python (requis par Ansible) + sudo
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends openssh-server python3 sudo ca-certificates procps \
-    && rm -rf /var/lib/apt/lists/* \
+    && apt-get install -y --no-install-recommends openssh-server python3 python3-apt sudo ca-certificates procps \
     && mkdir -p /run/sshd \
     && useradd -m -s /bin/bash ansible \
     && echo "ansible ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/ansible \
