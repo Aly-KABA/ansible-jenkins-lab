@@ -2,7 +2,7 @@
 
 Petit lab local (sans cloud) pour pratiquer deux outils DevOps que je n'avais pas encore utilisés : **Jenkins** pour automatiser, **Ansible** pour configurer des serveurs. Tout tourne dans Docker sur une seule machine Linux.
 
-> **État du projet** : le code est écrit, mais je n'ai pas encore noté ce qui a été testé. Les sections « Fait et testé » et « Captures » ci-dessous se remplissent au fur et à mesure que je lance chaque étape.
+> **État du projet** : le pipeline complet est passé au vert (build #2, 18 décembre 2026) sur ma machine : lint, syntax check, dry run, déploiement, idempotence et vérification HTTP. Les preuves sont dans la section « Fait et testé ». Le premier build avait échoué : j'explique pourquoi plus bas.
 
 ## Ce que fait le projet
 
@@ -32,9 +32,34 @@ Les serveurs sont configurés par trois rôles Ansible :
 
 | Élément | Preuve |
 |---|---|
-| *(à remplir après chaque test)* | |
+| `ansible-lint` sur le playbook | étape Lint verte (build #2) |
+| Vérification de syntaxe | étape Syntax check verte (build #2) |
+| Essai à blanc `--check --diff` | étape Dry run verte (build #2) |
+| Déploiement des 3 rôles sur target1 et target2 | étape Deploy verte (build #2) |
+| Idempotence : second passage avec `changed=0` et `failed=0` sur les deux serveurs | [capture](screenshots/idempotence.png) |
+| Pages `target1` et `target2` servies par nginx (`curl` + `grep`) | étape Verify verte (build #2) |
+| Les six étapes vertes, avec le build #1 en échec juste avant | [capture](screenshots/pipeline-stages.png) |
+
+## Captures
+
+![Étapes du pipeline](screenshots/pipeline-stages.png)
+
+![Idempotence : changed=0](screenshots/idempotence.png)
+
+## Ce qui a échoué au premier essai
+
+Le build #1 s'est arrêté à l'étape **Dry run**. Deux causes, toutes les deux dans l'image Docker des serveurs cibles :
+
+- le module `apt` d'Ansible exige `python3-apt` pour fonctionner en mode `--check` ;
+- j'avais supprimé la liste des paquets apt pour alléger l'image, donc le mode `--check` ne trouvait plus `curl`.
+
+Correction : ajout de `python3-apt` et conservation de la liste des paquets dans `targets/Dockerfile`. Le build #2 est ensuite passé.
 
 ## Limites connues
+
+- Le build #2 a duré environ 36 minutes sur ma VM de 4 Go de RAM, qui saturait son swap. Prévoir environ 6 Go pour des builds fluides.
+- Jenkins est exposé sur le port 8081, car le 8080 était déjà utilisé sur ma machine.
+- Le rechargement de `sshd` est ignoré pendant le dry run, ce qui est normal en mode `--check`.
 
 - Les « serveurs » sont des conteneurs Docker, pas de vraies machines : pas de systemd, nginx est lancé directement.
 - Jenkins tourne en `root` dans le conteneur pour simplifier l'accès à la clé SSH. Acceptable pour un lab, à éviter ailleurs.
